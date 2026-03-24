@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Estados — URBAM Project Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #F7F6F2;
+    --surface:  #FFFFFF;
+    --surface2: #F0EEE9;
+    --border:   #E2DFD8;
+    --text:     #1A1917;
+    --muted:    #6B6860;
+    --hint:     #A09D97;
+
+    --blue:     #1B5EBF;
+    --blue-bg:  #E8F0FB;
+    --teal:     #0D7A5A;
+    --teal-bg:  #E0F4EC;
+    --amber:    #8A5200;
+    --amber-bg: #FDF2DC;
+    --red:      #B52424;
+    --red-bg:   #FDEAEA;
+    --purple:   #4F3DB0;
+    --purple-bg:#EDEAFC;
+    --gray:     #4A4845;
+    --gray-bg:  #EEECE7;
+    --green:    #1A6B2A;
+    --green-bg: #E4F5E8;
+
+    --radius:   10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .page { max-width: 960px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: var(--text);
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .02em;
+  }
+  .badge-blue  { background: var(--blue-bg);   color: var(--blue); }
+  .badge-green { background: var(--green-bg);  color: var(--green); }
+  .badge-amber { background: var(--amber-bg);  color: var(--amber); }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--hint);
+    margin-bottom: 12px;
+    margin-top: 2rem;
+  }
+
+  /* ── STATUS CARD ── */
+  .status-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .status-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: start;
+    gap: 16px;
+    transition: border-color .15s;
+  }
+  .status-card:hover { border-color: #C8C4BC; }
+
+  .status-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .status-body {}
+  .status-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* conditional field */
+  .conditional {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .conditional-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    flex-shrink: 0;
+  }
+
+  /* new badge */
+  .new-badge {
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  /* ── TRANSITIONS ── */
+  .transitions-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 2rem;
+  }
+  .transitions-box p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .flow-node {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .flow-arrow {
+    color: var(--hint);
+    font-size: 11px;
+  }
+  .flow-note {
+    font-size: 11px;
+    color: var(--hint);
+    font-style: italic;
+    padding: 3px 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+  }
+
+  /* ── PROJECT HEALTH ── */
+  .rag-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .rag-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .rag-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .rag-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .rag-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .rag-rule {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .rag-auto {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    background: var(--surface2);
+    color: var(--gray);
+    padding: 4px 8px;
+    border-radius: 4px;
+    line-height: 1.5;
+  }
+
+  /* ── INCORPORACIONES MONDAY ── */
+  .incorporaciones-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .inc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+  }
+  .inc-card.adopt  { border-left-color: var(--teal); }
+  .inc-card.new    { border-left-color: var(--blue); }
+  .inc-card.adapt  { border-left-color: var(--amber); }
+  .inc-left {}
+  .inc-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .inc-card.adopt  .inc-tag { color: var(--teal); }
+  .inc-card.new    .inc-tag { color: var(--blue); }
+  .inc-card.adapt  .inc-tag { color: var(--amber); }
+  .inc-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .inc-source {
+    font-size: 11px;
+    color: var(--hint);
+    margin-top: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+  .inc-body { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .inc-body strong { color: var(--text); font-weight: 500; }
+
+  /* ── VALIDATION SECTION ── */
+  .val-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .val-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .val-q {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .val-why {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .val-num {
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    color: var(--hint);
+    margin-bottom: 6px;
+    letter-spacing: .05em;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer p { font-size: 11px; color: var(--hint); }
+
+  @media (max-width: 640px) {
+    .status-card { grid-template-columns: 1fr; }
+    .rag-grid    { grid-template-columns: 1fr; }
+    .val-grid    { grid-template-columns: 1fr; }
+    .inc-card    { grid-template-columns: 1fr; }
+    .header      { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Sistema de estados — URBAM Project Management</h1>
+      <p>IA Enterprise · Sesión Kickoff · Versión 1.1 —</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge badge-blue">Para validar hoy</span>
+      <span class="badge badge-green">7 estados de tarea</span>
+    </div>
+  </div>
+
+  <!-- ESTADOS DE TAREA -->
+  <div class="section-title">Estados de tarea — nivel operativo (consultor)</div>
+
+  <div class="status-grid">
+
+    <!-- 1. Pendiente -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#A09D97"></div>
+        <span class="status-name" style="color:var(--gray)">Pendiente</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">Tarea creada y asignada al consultor. Aún no ha iniciado trabajo. El timer está detenido y no acumula horas.</p>
+      </div>
+      <div></div>
+    </div>
+
+    <!-- 2. En proceso -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#1B5EBF"></div>
+        <span class="status-name" style="color:var(--blue)">En proceso</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">Consultor trabajando activamente. <strong>El timer inicia automáticamente</strong> al cambiar a este estado. El consultor también puede agregar horas manualmente con descripción.</p>
+        <span class="conditional"><span class="conditional-dot"></span>Timer auto: START al entrar · STOP al salir</span>
+      </div>
+      <span class="new-badge">TIMER AUTO</span>
+    </div>
+
+    <!-- 3. En revisión -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#B58A00"></div>
+        <span class="status-name" style="color:var(--amber)">En revisión</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">El consultor entregó su trabajo. El supervisor o administrador debe aprobar o rechazar. Si se rechaza, regresa a <em>En proceso</em> con comentario obligatorio.</p>
+        <span class="conditional"><span class="conditional-dot"></span>Al rechazar: campo "motivo" requerido</span>
+      </div>
+      <div></div>
+    </div>
+
+    <!-- 4. Bloqueada -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#B52424"></div>
+        <span class="status-name" style="color:var(--red)">Bloqueada</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">La tarea no puede avanzar por un impedimento <strong>interno</strong> (falta información del cliente, recurso no disponible, conflicto con otra tarea). Dispara alerta al supervisor.</p>
+        <span class="conditional"><span class="conditional-dot"></span>Campo condicional requerido: motivo del bloqueo</span>
+      </div>
+      <span class="new-badge">CAMPO COND.</span>
+    </div>
+
+    <!-- 5. En espera gov. -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#4F3DB0"></div>
+        <span class="status-name" style="color:var(--purple)">En espera gov.</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">Expediente ingresado ante la dependencia gubernamental. El equipo <strong>no puede hacer nada más</strong>. El sistema <strong>no cuenta esta tarea como vencida</strong> aunque supere la fecha límite original. Estado exclusivo del sector trámites.</p>
+        <span class="conditional"><span class="conditional-dot"></span>Campo condicional: dependencia + folio de ingreso</span>
+      </div>
+      <span class="new-badge">EXCLUSIVO</span>
+    </div>
+
+    <!-- 6. Completada -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#0D7A5A"></div>
+        <span class="status-name" style="color:var(--teal)">Completada</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">Tarea finalizada y aprobada. <strong>El timer se detiene automáticamente.</strong> Dispara el recálculo del % de avance del entregable padre y, en cascada, del proyecto.</p>
+        <span class="conditional" style="background:var(--teal-bg);color:var(--teal)"><span class="conditional-dot" style="background:var(--teal)"></span>Rollup automático → Entregable → Proyecto</span>
+      </div>
+      <div></div>
+    </div>
+
+    <!-- 7. Cancelada -->
+    <div class="status-card">
+      <div class="status-label">
+        <div class="dot" style="background:#6B6860"></div>
+        <span class="status-name" style="color:var(--muted)">Cancelada</span>
+      </div>
+      <div class="status-body">
+        <p class="status-desc">Solo Admin o Supervisor pueden cancelar. La tarea queda en historial (no se elimina). Requiere motivo escrito. <strong>No afecta el % del entregable</strong> — el denominador se recalcula excluyéndola.</p>
+        <span class="conditional"><span class="conditional-dot"></span>Solo Admin/Supervisor · motivo obligatorio</span>
+      </div>
+      <div></div>
+    </div>
+
+  </div>
+
+  <!-- FLUJO DE TRANSICIONES -->
+  <div class="section-title">Flujo de transiciones permitidas</div>
+  <div class="transitions-box">
+    <p>Flujo normal — el consultor avanza linealmente:</p>
+    <div class="flow" style="margin-bottom:12px">
+      <span class="flow-node" style="background:var(--gray-bg);color:var(--gray)">Pendiente</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node" style="background:var(--blue-bg);color:var(--blue)">En proceso</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node" style="background:var(--amber-bg);color:var(--amber)">En revisión</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node" style="background:var(--teal-bg);color:var(--teal)">Completada</span>
+    </div>
+    <p>Excepciones — salidas laterales desde "En proceso":</p>
+    <div class="flow" style="margin-bottom:8px">
+      <span class="flow-node" style="background:var(--blue-bg);color:var(--blue)">En proceso</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node" style="background:var(--red-bg);color:var(--red)">Bloqueada</span>
+      <span class="flow-arrow">→ resuelto →</span>
+      <span class="flow-node" style="background:var(--blue-bg);color:var(--blue)">En proceso</span>
+    </div>
+    <div class="flow" style="margin-bottom:8px">
+      <span class="flow-node" style="background:var(--blue-bg);color:var(--blue)">En proceso</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node" style="background:var(--purple-bg);color:var(--purple)">En espera gov.</span>
+      <span class="flow-arrow">→ resolución recibida →</span>
+      <span class="flow-node" style="background:var(--amber-bg);color:var(--amber)">En revisión</span>
+    </div>
+    <div class="flow">
+      <span class="flow-node" style="background:var(--amber-bg);color:var(--amber)">En revisión</span>
+      <span class="flow-arrow">→ rechazada →</span>
+      <span class="flow-node" style="background:var(--blue-bg);color:var(--blue)">En proceso</span>
+      <span class="flow-note">motivo obligatorio al rechazar</span>
+    </div>
+  </div>
+
+  <!-- SALUD DEL PROYECTO (RAG) -->
+  <div class="section-title">Salud del proyecto — semáforo automático (RAG)</div>
+  <div class="rag-grid">
+
+    <div class="rag-card">
+      <div class="rag-indicator">
+        <div class="rag-dot" style="background:#0D7A5A"></div>
+        <span class="rag-name" style="color:var(--teal)">Verde — en tiempo</span>
+      </div>
+      <p class="rag-rule">Sin tareas vencidas en la ruta crítica. Tareas en estado "En espera gov." no cuentan como vencidas aunque superen su fecha estimada.</p>
+      <div class="rag-auto">ninguna tarea vencida<br>en ruta crítica</div>
+    </div>
+
+    <div class="rag-card">
+      <div class="rag-indicator">
+        <div class="rag-dot" style="background:#B58A00"></div>
+        <span class="rag-name" style="color:var(--amber)">Amarillo — en riesgo</span>
+      </div>
+      <p class="rag-rule">Al menos 1 tarea de ruta crítica lleva 1–3 días de retraso, o existe una tarea "Bloqueada" sin resolución. Notificación al supervisor.</p>
+      <div class="rag-auto">tarea crítica vencida<br>1–3 días · o bloqueada</div>
+    </div>
+
+    <div class="rag-card">
+      <div class="rag-indicator">
+        <div class="rag-dot" style="background:#B52424"></div>
+        <span class="rag-name" style="color:var(--red)">Rojo — retrasado</span>
+      </div>
+      <p class="rag-rule">Tarea crítica con más de 3 días de retraso, o tarea "Bloqueada" sin atender por más de 2 días. Alerta inmediata a supervisor y administrador.</p>
+      <div class="rag-auto">tarea crítica &gt;3 días<br>o bloqueada &gt;2 días sin acción</div>
+    </div>
+
+  </div>
+
+  <!-- INCORPORACIONES DE MONDAY 
+  <div class="section-title">Incorporaciones de Monday.com — mejoras sobre la propuesta original</div>
+  <div class="incorporaciones-grid">
+
+    <div class="inc-card new">
+      <div class="inc-left">
+        <div class="inc-tag">Nuevo — incorporar</div>
+        <div class="inc-title">Timer automático por estado</div>
+        <div class="inc-source">Monday · Time tracking automation</div>
+      </div>
+      <div class="inc-body">
+        Al cambiar a <strong>En proceso</strong> el timer inicia solo. Al salir (cualquier otro estado), se detiene. Las horas se acumulan al total del proyecto automáticamente. El consultor puede editar la entrada si olvidó cambiar estado. <strong>Reduce la fricción del registro manual en un 80%</strong> — no depende de que el consultor recuerde abrir el cronómetro.
+      </div>
+    </div>
+
+    <div class="inc-card new">
+      <div class="inc-left">
+        <div class="inc-tag">Nuevo — incorporar</div>
+        <div class="inc-title">Campos condicionales al cambiar estado</div>
+        <div class="inc-source">Monday · Conditional status change</div>
+      </div>
+      <div class="inc-body">
+        Cuando el consultor marca <strong>Bloqueada</strong> o <strong>En espera gov.</strong>, el sistema muestra un formulario emergente con campos requeridos (motivo, dependencia, folio). No puede guardar sin completarlos. Cuando el supervisor <strong>rechaza</strong> una tarea en revisión, debe escribir el motivo antes de confirmar. Esto construye un historial de incidencias sin esfuerzo extra.
+      </div>
+    </div>
+
+    <div class="inc-card new">
+      <div class="inc-left">
+        <div class="inc-tag">Nuevo — incorporar</div>
+        <div class="inc-title">Dependencias entre tareas en Gantt</div>
+        <div class="inc-source">Monday · Gantt dependencies FS</div>
+      </div>
+      <div class="inc-body">
+        Las tareas pueden marcarse como dependientes: <strong>Fin→Inicio (FS)</strong> significa que la Tarea B no puede iniciar hasta que la Tarea A esté completada. Si A se retrasa, el sistema recorre automáticamente las fechas de las dependientes y recalcula el semáforo. Esencial para trámites en cadena: el permiso de construcción no puede iniciar hasta que el Uso de Suelo esté resuelto.
+      </div>
+    </div>
+
+    <div class="inc-card new">
+      <div class="inc-left">
+        <div class="inc-tag">Nuevo — incorporar</div>
+        <div class="inc-title">Fecha real de cierre vs. fecha planeada</div>
+        <div class="inc-source">Monday · Planned vs. actual timeline</div>
+      </div>
+      <div class="inc-body">
+        Cada tarea tiene <strong>fecha límite planeada</strong> (se fija al crear) y <strong>fecha real de completado</strong> (se registra automáticamente al marcar Completada). La diferencia alimenta un reporte de desviación por tipo de trámite. Después de 20 proyectos, URBAM sabrá que los dictámenes MIA se retrasan en promedio X días — dato que mejora las cotizaciones futuras.
+      </div>
+    </div>
+
+    <div class="inc-card adapt">
+      <div class="inc-left">
+        <div class="inc-tag">Adaptar — validar umbral</div>
+        <div class="inc-title">Regla automática del semáforo</div>
+        <div class="inc-source">Monday · Automatic project status</div>
+      </div>
+      <div class="inc-body">
+        Monday usa "&gt;50% tareas stuck → At Risk". Para URBAM eso no aplica: <strong>una sola tarea bloqueada en la ruta crítica puede detener el proyecto entero</strong>, aunque el 90% esté completado. La regla propuesta es por ruta crítica, no por conteo simple. <strong>Preguntar a URBAM hoy:</strong> ¿cuántos días de retraso consideran "en riesgo" vs. "fuera de control"?
+      </div>
+    </div>
+
+  </div> -->
+
+  <!-- PREGUNTAS PARA VALIDAR HOY 
+  <div class="section-title">Preguntas para validar en la reunión de hoy</div>
+  <div class="val-grid">
+
+    <div class="val-card">
+      <div class="val-num">P-01 · ESTADOS</div>
+      <p class="val-q">¿Necesitan un estado intermedio entre "Pendiente" y "En proceso", como "Programada" con fecha futura?</p>
+      <p class="val-why">Algunos proyectos tienen tareas que ya saben que iniciarán en 2 semanas. Sin ese estado, aparecen como pendientes junto con las urgentes de hoy.</p>
+    </div>
+
+    <div class="val-card">
+      <div class="val-num">P-02 · EN ESPERA GOV.</div>
+      <p class="val-q">Al ingresar un expediente ante una dependencia, ¿existe un folio o número de trámite? ¿Es el mismo para todos los tipos de gestión?</p>
+      <p class="val-why">Necesitamos saber qué campos capturar en el formulario condicional de "En espera gov." para que sea útil como evidencia y seguimiento.</p>
+    </div>
+
+    <div class="val-card">
+      <div class="val-num">P-03 · SEMÁFORO</div>
+      <p class="val-q">¿Cuántos días de retraso en una tarea consideran "en riesgo" (amarillo) vs. "fuera de control" (rojo)?</p>
+      <p class="val-why">Un trámite de MIA puede tener ventanas de 60 días, mientras que un permiso municipal es de 5. El umbral no puede ser fijo sin conocer sus plazos reales.</p>
+    </div>
+
+    <div class="val-card">
+      <div class="val-num">P-04 · REVISIÓN</div>
+      <p class="val-q">¿Quién aprueba las tareas en revisión — solo el supervisor del proyecto o también puede el administrador? ¿Hay casos donde el cliente valida directamente?</p>
+      <p class="val-why">Define si necesitamos una ruta de aprobación adicional (flujo de dos pasos) o si basta con la aprobación interna del supervisor.</p>
+    </div>
+
+    <div class="val-card">
+      <div class="val-num">P-05 · DEPENDENCIAS</div>
+      <p class="val-q">¿Hay trámites que pueden correr en paralelo o siempre son secuenciales? ¿Un asesor puede trabajar en dos tareas del mismo proyecto simultáneamente?</p>
+      <p class="val-why">Determina qué tipos de dependencias necesitamos modelar en el Gantt y si el timer puede correr en paralelo para un mismo consultor.</p>
+    </div>
+
+    <div class="val-card">
+      <div class="val-num">P-06 · TIMER</div>
+      <p class="val-q">¿Los consultores trabajan desde campo (tablet/móvil) o principalmente desde escritorio? ¿Tienen conexión estable en sitio?</p>
+      <p class="val-why">El timer automático requiere conexión para registrar. Si trabajan offline, necesitamos un modo de registro diferido para evitar pérdida de horas.</p>
+    </div>
+-->
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>IA Enterprise · URBAM Project Management · Sistema de Estados v1.1</p>
+    <p>Para validar en sesión kickoff · 2026</p>
+  </div>
+
+</div>
+</body>
+</html>
